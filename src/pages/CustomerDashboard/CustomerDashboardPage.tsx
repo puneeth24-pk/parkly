@@ -1,4 +1,4 @@
-import { ArrowRight, Calendar, XCircle } from 'lucide-react';
+import { Calendar, XCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useParkly } from '../../context/ParklyContext';
 import { formatCurrency } from '../../services/googleMaps';
@@ -26,54 +26,50 @@ export function CustomerDashboardPage() {
     <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium text-[#22E58B]">Driver &amp; Traveller Portal</p>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
-            My Reservations &amp; Booking History
+          <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider">My Bookings</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+            Reservations &amp; history
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Track upcoming bays, inspect booking receipts, or cancel under the hub policy.
+          <p className="text-sm text-slate-500 mt-1">
+            View your booked slots, check arrival details, or cancel anytime.
           </p>
         </div>
         <button
           type="button"
-          onClick={() => navigate('explore')}
-          className="px-4 py-2.5 rounded-xl bg-[#22E58B] text-[#05130C] text-sm font-semibold hover:bg-[#18C978] inline-flex items-center gap-2 self-start sm:self-auto"
+          onClick={() => navigate('cities')}
+          className="px-5 py-2.5 rounded-full bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 self-start sm:self-auto"
         >
-          Find Next Stop <ArrowRight className="w-4 h-4" />
+          Find Parking
         </button>
       </div>
 
-      {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-xl border border-white/10 bg-[#0F172A] p-4">
-          <div className="text-xs text-slate-400">Shown Reservations</div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-white mt-1">
-            {myBookings.length}
-          </div>
+        <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs">
+          <div className="text-xs font-medium text-slate-500">Total bookings</div>
+          <div className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">{myBookings.length}</div>
         </div>
-        <div className="rounded-xl border border-white/10 bg-[#0F172A] p-4">
-          <div className="text-xs text-slate-400">Active / Upcoming</div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-[#22E58B] mt-1">
+        <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs">
+          <div className="text-xs font-medium text-slate-500">Active / upcoming</div>
+          <div className="text-2xl font-extrabold text-blue-600 mt-1 tabular-nums">
             {myBookings.filter((b) => b.status === 'confirmed' || b.status === 'pending').length}
           </div>
         </div>
-        <div className="rounded-xl border border-white/10 bg-[#0F172A] p-4">
-          <div className="text-xs text-slate-400">Total Spent (Demo)</div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-white mt-1">
+        <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs">
+          <div className="text-xs font-medium text-slate-500">Total spent (demo)</div>
+          <div className="text-2xl font-extrabold text-purple-700 mt-1 tabular-nums">
             {formatCurrency(totalSpent)}
           </div>
         </div>
       </div>
 
-      {/* Filter tabs */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0F172A] border border-white/10 w-fit">
+      <div className="flex items-center gap-1 p-1 rounded-full bg-white border border-slate-200 w-fit shadow-xs">
         {(['all', 'upcoming', 'completed', 'cancelled'] as const).map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => setFilter(tab)}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors ${
-              filter === tab ? 'bg-[#22E58B] text-[#05130C] font-semibold' : 'text-slate-300 hover:text-white'
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold capitalize transition-colors ${
+              filter === tab ? 'bg-blue-600 text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             {tab}
@@ -81,68 +77,67 @@ export function CustomerDashboardPage() {
         ))}
       </div>
 
-      {/* Booking cards */}
       {myBookings.length === 0 ? (
-        <div className="rounded-2xl border border-white/10 bg-[#0F172A] p-10 text-center space-y-3">
-          <Calendar className="w-8 h-8 text-slate-500 mx-auto" />
-          <p className="text-sm text-slate-300">No reservations found in this view.</p>
+        <div className="rounded-2xl bg-white border border-slate-200 p-10 text-center space-y-3">
+          <Calendar className="w-8 h-8 text-slate-400 mx-auto" />
+          <p className="text-sm text-slate-600">No reservations found.</p>
           <button
             type="button"
-            onClick={() => navigate('explore')}
-            className="px-4 py-2 rounded-lg bg-[#22E58B] text-[#05130C] text-xs font-semibold"
+            onClick={() => navigate('cities')}
+            className="px-4 py-2 rounded-full bg-blue-600 text-white text-xs font-semibold"
           >
-            Book a Parking Bay
+            Browse Parking
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {myBookings.map((b) => (
-            <article key={b.id} className="rounded-2xl border border-white/10 bg-[#0F172A] p-5 space-y-3">
+            <article key={b.id} className="rounded-2xl bg-white border border-slate-200 p-5 space-y-3 shadow-xs">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-xs font-mono text-[#22E58B]">{b.id}</p>
-                  <h3 className="text-base font-semibold text-white mt-0.5">{b.parkingName}</h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs font-mono font-semibold text-blue-600">{b.id}</p>
+                  <h3 className="text-base font-bold text-slate-900 mt-0.5">{b.parkingName}</h3>
+                  <p className="text-xs text-slate-500">
                     {b.parkingCity} · {b.parkingHighway}
                   </p>
                 </div>
-                <span className="text-xs font-medium capitalize text-slate-200">{b.status}</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 text-xs font-semibold capitalize">
+                  {b.status}
+                </span>
               </div>
-
-              <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums text-slate-300 pt-2 border-t border-white/10">
+              <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-100">
                 <div>
-                  <span className="font-sans text-slate-500 block">Vehicle</span>
-                  {b.vehicleNumber}
+                  <span className="text-slate-400 block">Vehicle</span>
+                  <span className="font-mono font-semibold text-slate-900">{b.vehicleNumber}</span>
                 </div>
                 <div>
-                  <span className="font-sans text-slate-500 block">Bay(s)</span>
-                  <span className="text-[#22E58B]">{b.slotLabels.join(', ')}</span>
+                  <span className="text-slate-400 block">Slot(s)</span>
+                  <span className="font-mono font-bold text-purple-700">{b.slotLabels.join(', ')}</span>
                 </div>
                 <div>
-                  <span className="font-sans text-slate-500 block">Arrival</span>
-                  {b.arrivalTime.replace('T', ' ')}
+                  <span className="text-slate-400 block">Arrival</span>
+                  <span className="text-slate-700">{b.arrivalTime.replace('T', ' ')}</span>
                 </div>
                 <div>
-                  <span className="font-sans text-slate-500 block">Total (Demo)</span>
-                  <span className="text-white font-semibold">{formatCurrency(b.totalAmount)}</span>
+                  <span className="text-slate-400 block">Total</span>
+                  <span className="font-bold text-slate-900">{formatCurrency(b.totalAmount)}</span>
                 </div>
               </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-white/10">
+              <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => navigate('parking-details', { parkingId: b.parkingId })}
-                  className="text-xs text-slate-300 hover:text-[#22E58B]"
+                  className="text-xs font-semibold text-blue-600 hover:underline"
                 >
-                  View Hub Details
+                  View Place
                 </button>
                 {(b.status === 'confirmed' || b.status === 'pending') && (
                   <button
                     type="button"
                     onClick={() => updateBookingStatus(b.id, 'cancelled')}
-                    className="text-xs text-rose-400 hover:text-rose-300 inline-flex items-center gap-1"
+                    className="text-xs font-semibold text-rose-600 hover:underline inline-flex items-center gap-1"
                   >
-                    <XCircle className="w-3.5 h-3.5" /> Cancel (policy refund)
+                    <XCircle className="w-3.5 h-3.5" /> Cancel Booking
                   </button>
                 )}
               </div>

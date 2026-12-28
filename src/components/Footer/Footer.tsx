@@ -4,68 +4,75 @@ export function Footer() {
   const { navigate, resetDemoData } = useParkly();
 
   return (
-    <footer className="border-t border-white/10 bg-[#05080F] text-slate-400">
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
+    <footer className="border-t border-slate-200 bg-white text-slate-600 mt-12">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
         <div className="space-y-3">
-          <div className="text-xl font-extrabold tracking-tight text-white font-display">PARKLY</div>
-          <p className="text-sm text-slate-400 leading-relaxed max-w-xs">
-            Find Space. Park Smart. Earn More. Connecting parking-space owners, commercial fleets,
-            and highway travellers across Bengaluru, Hyderabad, Tirupati, and Chennai.
+          <div className="flex items-center gap-2">
+            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-blue-600 via-purple-600 to-pink-500 text-white font-extrabold text-xs flex items-center justify-center">
+              P
+            </span>
+            <span className="text-lg font-extrabold tracking-tight text-slate-900 font-display">
+              Parkly
+            </span>
+          </div>
+          <p className="text-sm text-slate-500 leading-relaxed max-w-xs">
+            Simple, trusted parking for cities and highways — connecting drivers, landowners,
+            hotels, washrooms, and EV stations in one place.
           </p>
         </div>
 
         <div className="space-y-2.5 text-sm">
-          <div className="text-white font-semibold">Platform</div>
-          <button type="button" onClick={() => navigate('explore')} className="block hover:text-[#22E58B] transition-colors">
-            Explore Parking
+          <div className="text-slate-900 font-semibold">Explore</div>
+          <button type="button" onClick={() => navigate('cities')} className="block hover:text-blue-600 transition-colors">
+            City Parking
           </button>
-          <button type="button" onClick={() => navigate('list-space')} className="block hover:text-[#22E58B] transition-colors">
-            List Your Space
+          <button type="button" onClick={() => navigate('highways')} className="block hover:text-purple-600 transition-colors">
+            Highway Corridors
           </button>
-          <button type="button" onClick={() => navigate('mobility-hub')} className="block hover:text-[#22E58B] transition-colors">
-            3D Mobility Hub
+          <button type="button" onClick={() => navigate('explore')} className="block hover:text-blue-600 transition-colors">
+            All Locations
           </button>
-          <button type="button" onClick={() => navigate('highway-services')} className="block hover:text-[#22E58B] transition-colors">
-            Highway Services
+          <button type="button" onClick={() => navigate('mobility-hub')} className="block hover:text-purple-600 transition-colors">
+            3D Hub Preview
           </button>
         </div>
 
         <div className="space-y-2.5 text-sm">
-          <div className="text-white font-semibold">Dashboards</div>
-          <button type="button" onClick={() => navigate('customer-dashboard')} className="block hover:text-[#22E58B] transition-colors">
-            Customer Bookings
+          <div className="text-slate-900 font-semibold">For Partners</div>
+          <button type="button" onClick={() => navigate('list-space')} className="block hover:text-pink-600 transition-colors">
+            List Your Space
           </button>
-          <button type="button" onClick={() => navigate('owner-dashboard')} className="block hover:text-[#22E58B] transition-colors">
-            Owner Earnings
+          <button type="button" onClick={() => navigate('owner-dashboard')} className="block hover:text-purple-600 transition-colors">
+            Owner Portal
           </button>
-          <button type="button" onClick={() => navigate('fleet-dashboard')} className="block hover:text-[#22E58B] transition-colors">
-            Fleet Operations
+          <button type="button" onClick={() => navigate('fleet-dashboard')} className="block hover:text-blue-600 transition-colors">
+            Fleet Console
           </button>
-          <button type="button" onClick={() => navigate('admin-dashboard')} className="block hover:text-[#22E58B] transition-colors">
+          <button type="button" onClick={() => navigate('admin-dashboard')} className="block hover:text-slate-900 transition-colors">
             Admin Console
           </button>
         </div>
 
         <div className="space-y-3 text-sm">
-          <div className="text-white font-semibold">Demo Environment</div>
-          <p className="text-xs leading-relaxed text-slate-400">
-            Sample listings, pricing, and simulated checkout flows are provided for prototype
-            demonstration. Live maps use Google Maps Platform where enabled.
+          <div className="text-slate-900 font-semibold">Prototype Demo</div>
+          <p className="text-xs leading-relaxed text-slate-500">
+            Interactive investor prototype with sample locations, live street maps, owner uploads,
+            and simulated slot checkout.
           </p>
           <button
             type="button"
             onClick={resetDemoData}
-            className="text-xs text-[#22E58B] hover:underline"
+            className="text-xs font-semibold text-blue-600 hover:text-purple-600 hover:underline"
           >
-            Reset sample data
+            Reset demo data
           </button>
         </div>
       </div>
 
-      <div className="border-t border-white/5 py-4 px-4 sm:px-6">
+      <div className="border-t border-slate-100 py-4 px-4 sm:px-6 bg-slate-50/70">
         <div className="max-w-[1380px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>© 2026 PARKLY Mobility Infrastructure. All rights reserved.</span>
-          <span>Corridors: NH-44 · NH-48 · NH-65 · NH-71 · ORR</span>
+          <span>© 2026 Parkly Mobility. All rights reserved.</span>
+          <span>Bengaluru · Hyderabad · Tirupati · Chennai</span>
         </div>
       </div>
     </footer>

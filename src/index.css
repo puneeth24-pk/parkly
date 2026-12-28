@@ -1,25 +1,26 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+@import "leaflet/dist/leaflet.css";
 
 @theme {
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-navy-950: #070b14;
-  --color-navy-900: #0c1220;
-  --color-navy-850: #111827;
-  --color-navy-800: #162033;
-  --color-navy-700: #1f2d47;
-  --color-parkly: #22e58b;
-  --color-parkly-hover: #18c978;
+  --color-parkly-blue: #2563eb;
+  --color-parkly-blue-hover: #1d4ed8;
+  --color-parkly-purple: #7c3aed;
+  --color-parkly-purple-hover: #6d28d9;
+  --color-parkly-pink: #db2777;
+  --color-parkly-pink-soft: #fdf2f8;
+  --color-parkly-surface: #ffffff;
+  --color-parkly-canvas: #f8f9fe;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #070b14;
-    color: #f1f5f9;
+    background-color: #f8f9fe;
+    color: #0f172a;
     scroll-behavior: smooth;
   }
 
@@ -27,16 +28,12 @@
     font-family: var(--font-display);
   }
 
-  button, a, input, select, textarea {
-    outline-color: #22e58b;
-  }
-
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #22e58b;
+    outline: 2px solid #2563eb;
     outline-offset: 2px;
   }
 }
@@ -45,34 +42,141 @@
   font-variant-numeric: tabular-nums;
 }
 
-.glass-panel {
-  background: rgba(14, 21, 36, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
+.surface-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-.glass-panel-solid {
-  background: rgba(12, 18, 32, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.surface-card-soft {
+  background: linear-gradient(180deg, #ffffff 0%, #f8f9ff 100%);
+  border: 1px solid #e2e8f0;
 }
 
-/* Custom sleek scrollbars */
+/* Custom sleek light scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #070b14;
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1f2d47;
+  background: #cbd5e1;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #2f4264;
+  background: #94a3b8;
+}
+
+/* Leaflet map refinements for light investor-grade UI */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #eef2ff;
+  z-index: 1;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  border: 1px solid #e2e8f0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  min-width: 225px;
+}
+
+.leaflet-popup-tip {
+  background: #ffffff;
+}
+
+.parkly-pin {
+  background: #ffffff;
+  color: #0f172a;
+  border: 2px solid #2563eb;
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.parkly-pin:hover {
+  transform: scale(1.08);
+}
+
+.parkly-pin-active {
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  color: #ffffff;
+  border-color: #ffffff;
+  transform: scale(1.1);
+  box-shadow: 0 10px 24px rgba(124, 58, 237, 0.35);
+}
+
+.parkly-pin-full {
+  border-color: #e11d48;
+  color: #be123c;
+  background: #fff1f2;
+}
+
+.parkly-pin-highway {
+  border-color: #7c3aed;
+  color: #5b21b6;
+}
+
+.parkly-pin-service {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.parkly-pin-user {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #2563eb;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.2);
+}
+
+.parkly-pin-picker {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  background: linear-gradient(135deg, #db2777 0%, #7c3aed 100%);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 9999px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(219, 39, 119, 0.35);
+}
+
+select {
+  line-height: 1.5;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

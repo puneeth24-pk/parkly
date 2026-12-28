@@ -1,19 +1,10 @@
-import { ShieldCheck } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { useParkly } from '../../context/ParklyContext';
-import { getFirebaseStatus } from '../../services/firebase';
 import type { UserRole } from '../../types';
 
 export function AuthPage() {
-  const {
-    backendMode,
-    adminConfigured,
-    loginDemo,
-    loginWithEmail,
-    registerUser,
-    setupAdminAccount,
-  } = useParkly();
-  const firebaseStatus = getFirebaseStatus();
+  const { backendMode, adminConfigured, loginDemo, loginWithEmail, registerUser, setupAdminAccount } =
+    useParkly();
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('owner@parkly.demo');
@@ -22,7 +13,7 @@ export function AuthPage() {
   const [phone, setPhone] = useState('+91 ');
   const [city, setCity] = useState('Bengaluru');
   const [company, setCompany] = useState('');
-  const [role, setRole] = useState<UserRole>('customer');
+  const [role, setRole] = useState<UserRole>('owner');
   const [adminEmail, setAdminEmail] = useState('admin@parkly.demo');
   const [adminPassword, setAdminPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -66,24 +57,29 @@ export function AuthPage() {
   };
 
   return (
-    <div className="max-w-[980px] mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-      {/* Left: Form */}
-      <div className="lg:col-span-7 rounded-2xl border border-white/10 bg-[#0F172A] p-6 sm:p-8 space-y-6">
-        <div className="flex items-center gap-2 p-1 rounded-xl bg-[#070B14] border border-white/10 w-fit">
+    <div className="max-w-[1000px] mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="flex items-center gap-1 p-1 rounded-full bg-slate-100 w-fit">
           <button
             type="button"
-            onClick={() => { setMode('login'); setError(null); }}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
-              mode === 'login' ? 'bg-[#22E58B] text-[#05130C]' : 'text-slate-300'
+            onClick={() => {
+              setMode('login');
+              setError(null);
+            }}
+            className={`px-5 py-2 rounded-full text-xs font-semibold transition-colors ${
+              mode === 'login' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
             }`}
           >
             Sign In
           </button>
           <button
             type="button"
-            onClick={() => { setMode('register'); setError(null); }}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors ${
-              mode === 'register' ? 'bg-[#22E58B] text-[#05130C]' : 'text-slate-300'
+            onClick={() => {
+              setMode('register');
+              setError(null);
+            }}
+            className={`px-5 py-2 rounded-full text-xs font-semibold transition-colors ${
+              mode === 'register' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
             }`}
           >
             Create Account
@@ -91,16 +87,16 @@ export function AuthPage() {
         </div>
 
         <div>
-          <h1 className="text-2xl font-bold text-white">
-            {mode === 'login' ? 'Sign in to PARKLY' : 'Create your PARKLY account'}
+          <h1 className="text-2xl font-extrabold text-slate-900">
+            {mode === 'login' ? 'Sign in to Parkly' : 'Create your Parkly account'}
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Storage: {backendMode === 'mongodb' ? 'Connected to MongoDB Atlas' : firebaseStatus.modeLabel}
+          <p className="text-sm text-slate-500 mt-1">
+            Owners can upload and manage parking spaces; drivers can search and book slots.
           </p>
         </div>
 
         {error && (
-          <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
             {error}
           </div>
         )}
@@ -109,40 +105,40 @@ export function AuthPage() {
           {mode === 'register' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="text-xs text-slate-400">Full name</label>
+                <label className="text-xs font-semibold text-slate-700">Full name</label>
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-white/15 text-sm text-white"
+                  className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs text-slate-400">Account role</label>
+                <label className="text-xs font-semibold text-slate-700">Role</label>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as UserRole)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-white/15 text-sm text-white"
+                  className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
                 >
+                  <option value="owner">Parking Owner</option>
                   <option value="customer">Customer / Driver</option>
-                  <option value="owner">Parking-Space Owner</option>
                   <option value="fleet">Fleet Operator</option>
                   {backendMode !== 'mongodb' && <option value="admin">Administrator</option>}
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-xs text-slate-400">Phone</label>
+                <label className="text-xs font-semibold text-slate-700">Phone</label>
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-white/15 text-sm text-white"
+                  className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-xs text-slate-400">City</label>
+                <label className="text-xs font-semibold text-slate-700">City</label>
                 <select
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-white/15 text-sm text-white"
+                  className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
                 >
                   <option value="Bengaluru">Bengaluru</option>
                   <option value="Hyderabad">Hyderabad</option>
@@ -154,32 +150,30 @@ export function AuthPage() {
           )}
 
           <div className="space-y-1">
-            <label className="text-xs text-slate-400">Email address</label>
+            <label className="text-xs font-semibold text-slate-700">Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-white/15 text-sm text-white"
+              className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
             />
           </div>
-
           <div className="space-y-1">
-            <label className="text-xs text-slate-400">Password</label>
+            <label className="text-xs font-semibold text-slate-700">Password</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-white/15 text-sm text-white"
+              className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
             />
           </div>
-
           {mode === 'register' && (role === 'owner' || role === 'fleet') && (
             <div className="space-y-1">
-              <label className="text-xs text-slate-400">Company / organization (optional)</label>
+              <label className="text-xs font-semibold text-slate-700">Company (optional)</label>
               <input
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-white/15 text-sm text-white"
+                className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
               />
             </div>
           )}
@@ -187,38 +181,34 @@ export function AuthPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full h-11 rounded-xl bg-[#22E58B] text-[#05130C] text-sm font-bold hover:bg-[#18C978] transition-colors disabled:opacity-60"
+            className="w-full h-11 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-bold hover:from-blue-700 hover:to-purple-700 disabled:opacity-60"
           >
-            {submitting ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Register & Continue'}
+            {submitting ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
         </form>
 
         {backendMode === 'mongodb' && !adminConfigured && (
-          <form onSubmit={(e) => void handleAdminSetup(e)} className="pt-5 border-t border-white/10 space-y-3">
-            <h2 className="text-sm font-semibold text-white">First-Run Administrator Setup</h2>
-            <p className="text-xs text-slate-400">
-              Set the initial admin password once to secure platform approvals and settings.
-            </p>
+          <form onSubmit={(e) => void handleAdminSetup(e)} className="pt-5 border-t border-slate-100 space-y-3">
+            <h2 className="text-sm font-bold text-slate-900">First-run admin setup</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="email"
                 value={adminEmail}
                 onChange={(e) => setAdminEmail(e.target.value)}
                 placeholder="Admin email"
-                className="h-10 px-3 rounded-lg bg-[#070B14] border border-white/15 text-sm text-white"
+                className="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm"
               />
               <input
                 type="password"
                 value={adminPassword}
                 onChange={(e) => setAdminPassword(e.target.value)}
                 placeholder="Min 8-char password"
-                className="h-10 px-3 rounded-lg bg-[#070B14] border border-white/15 text-sm text-white"
+                className="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm"
               />
             </div>
             <button
               type="submit"
-              disabled={submitting}
-              className="px-4 py-2 rounded-lg border border-[#22E58B]/50 text-[#22E58B] text-xs font-semibold hover:bg-[#22E58B]/10"
+              className="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold"
             >
               Claim Admin Account
             </button>
@@ -226,40 +216,66 @@ export function AuthPage() {
         )}
       </div>
 
-      {/* Right: One-Click Demo Accounts */}
-      <aside className="lg:col-span-5 rounded-2xl border border-white/10 bg-[#0B1120] p-6 space-y-4">
-        <div className="flex items-center gap-2 text-[#22E58B] text-xs font-medium">
-          <ShieldCheck className="w-4 h-4" /> Clearly Identified Demo Accounts
+      {/* Quick Demo Role Switcher */}
+      <aside className="lg:col-span-5 rounded-3xl bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 border border-purple-100 p-6 space-y-4">
+        <div>
+          <p className="text-xs font-semibold text-purple-700 uppercase tracking-wider">
+            Quick Demo Access
+          </p>
+          <h2 className="text-lg font-extrabold text-slate-900 mt-1">Jump in as any role</h2>
+          <p className="text-xs text-slate-600 mt-1">
+            One-click demo sign-in for testing every flow without typing a password.
+          </p>
         </div>
-        <h2 className="text-lg font-bold text-white">Explore Any Role Instantly</h2>
-        <p className="text-xs text-slate-400 leading-relaxed">
-          {backendMode === 'mongodb'
-            ? 'Connected to MongoDB Atlas. Use a demo account to explore customer, owner, or fleet flows.'
-            : 'Database secrets are not configured yet. Use these local demo accounts to explore each dashboard.'}
-        </p>
 
         <div className="space-y-2.5">
           {([
-            { role: 'customer', name: 'Karthik Reddy', desc: 'Search, book bays, view receipts & cancel reservations' },
-            { role: 'owner', name: 'Meenakshi Sundaram', desc: 'Manage highway yards, tariffs, requests & revenue charts' },
-            { role: 'fleet', name: 'Vikramaditya Rao', desc: 'Register trucks/buses, batch-book bays & track expenses' },
+            {
+              role: 'owner' as const,
+              name: 'Meenakshi Sundaram',
+              badge: 'Owner',
+              cls: 'bg-purple-100 text-purple-700',
+              desc: 'Upload parking spaces, set prices, and manage bookings',
+            },
+            {
+              role: 'customer' as const,
+              name: 'Karthik Reddy',
+              badge: 'Customer',
+              cls: 'bg-blue-100 text-blue-700',
+              desc: 'Search nearby spots, pick slots, and view receipts',
+            },
+            {
+              role: 'fleet' as const,
+              name: 'Vikramaditya Rao',
+              badge: 'Fleet',
+              cls: 'bg-pink-100 text-pink-700',
+              desc: 'Book multiple truck & bus slots across highways',
+            },
             ...(backendMode === 'mongodb'
               ? []
-              : [{ role: 'admin' as const, name: 'Ananya Krishnan', desc: 'Approve listings, handle reports, manage users & fees' }]),
-          ] as const).map((acc) => (
+              : [
+                  {
+                    role: 'admin' as const,
+                    name: 'Ananya Krishnan',
+                    badge: 'Admin',
+                    cls: 'bg-slate-200 text-slate-800',
+                    desc: 'Review listings, manage users, and tune fees',
+                  },
+                ]),
+          ]).map((acc) => (
             <button
               key={acc.role}
               type="button"
               onClick={() => loginDemo(acc.role)}
-              className="w-full text-left p-3.5 rounded-xl border border-white/10 bg-[#0F172A] hover:border-[#22E58B]/60 transition-colors"
+              className="w-full text-left p-4 rounded-2xl bg-white border border-white hover:border-purple-300 hover:shadow-sm transition-all"
             >
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-white">{acc.name}</span>
-                <span className="text-[11px] font-medium capitalize text-[#22E58B]">
-                  {acc.role}
+                <span className="text-sm font-bold text-slate-900">{acc.name}</span>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${acc.cls}`}>
+                  {acc.badge}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-1">{acc.desc}</p>
+              <p className="text-xs text-slate-500 mt-1">{acc.desc}</p>
             </button>
           ))}
         </div>

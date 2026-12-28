@@ -4,6 +4,8 @@ export type VehicleType = 'truck' | 'bus' | 'car' | 'bike' | 'commercial';
 
 export type PageId =
   | 'home'
+  | 'cities'
+  | 'highways'
   | 'explore'
   | 'parking-details'
   | 'list-space'

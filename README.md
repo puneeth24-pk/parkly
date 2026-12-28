@@ -67,7 +67,13 @@ docker run -p 3000:3000 \
   parkly
 ```
 
-### 3. Node.js Host
+### 3. Vercel (Static Frontend + Demo Mode)
+This repo includes [`vercel.json`](vercel.json). Import the repo into Vercel and set `VITE_GOOGLE_MAPS_API_KEY` (and optional `VITE_FIREBASE_*`) under **Environment Variables**.
+
+### 4. AWS Amplify (Static Frontend + Demo Mode)
+This repo includes [`amplify.yml`](amplify.yml). Connect the repo in AWS Amplify Hosting, add `VITE_GOOGLE_MAPS_API_KEY` under **Environment Variables**, and deploy.
+
+### 5. Node.js Host
 - **Build command:** `npm ci && npm run build`
 - **Start command:** `npm start`
 - **Health check:** `/api/health`

@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, CreditCard, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, CreditCard, ShieldCheck } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useParkly } from '../../context/ParklyContext';
 import { generateSlotsForListing, VEHICLE_TYPE_META } from '../../data/seedData';
@@ -33,7 +33,7 @@ export function BookingPage() {
   const [customerName, setCustomerName] = useState(currentUser?.name ?? 'Karthik Reddy');
   const [customerPhone, setCustomerPhone] = useState(currentUser?.phone ?? '+91 98450 22190');
   const [selectedSlotLabels, setSelectedSlotLabels] = useState<string[]>([]);
-  const [paymentMode, setPaymentMode] = useState('Demo UPI Checkout');
+  const [paymentMode, setPaymentMode] = useState('Demo UPI');
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -63,19 +63,13 @@ export function BookingPage() {
     const subtotal = unitRate * qty;
     const serviceFee = Math.round(subtotal * (platformSettings.serviceFeePercent / 100));
     const gst = Math.round((subtotal + serviceFee) * (platformSettings.gstPercent / 100));
-    return {
-      unitRate,
-      subtotal,
-      serviceFee,
-      gst,
-      total: subtotal + serviceFee + gst,
-    };
+    return { unitRate, subtotal, serviceFee, gst, total: subtotal + serviceFee + gst };
   }, [listing, selectedSlotLabels.length, vehicleType, durationHours, platformSettings]);
 
   if (!listing) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-16 text-center">
-        <p className="text-white">No parking space selected.</p>
+      <div className="max-w-xl mx-auto px-4 py-16 text-center text-slate-700">
+        No parking space selected.
       </div>
     );
   }
@@ -89,7 +83,7 @@ export function BookingPage() {
 
   const handleConfirm = () => {
     if (!vehicleNumber.trim() || !customerName.trim() || !customerPhone.trim()) {
-      setFormError('Please enter your name, phone number, and vehicle registration number.');
+      setFormError('Please enter your name, phone number, and vehicle number.');
       return;
     }
     const created = createBooking({
@@ -127,17 +121,17 @@ export function BookingPage() {
       <button
         type="button"
         onClick={() => navigate('parking-details', { parkingId: listing.id })}
-        className="text-sm text-slate-400 hover:text-[#22E58B] inline-flex items-center gap-1.5"
+        className="text-sm font-medium text-slate-500 hover:text-blue-600 inline-flex items-center gap-1.5"
       >
         <ArrowLeft className="w-4 h-4" /> Back to {listing.name}
       </button>
 
       <div>
-        <p className="text-xs font-medium text-[#22E58B]">Reservation Workflow</p>
-        <h1 className="text-2xl sm:text-3xl font-bold text-white mt-1">
-          Reserve Parking Bay
+        <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider">Slot Booking</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+          Reserve your parking slot
         </h1>
-        <p className="text-sm text-slate-400 mt-1">
+        <p className="text-sm text-slate-500 mt-0.5">
           {listing.name} · {listing.city} ({listing.highway})
         </p>
       </div>
@@ -145,19 +139,19 @@ export function BookingPage() {
       {/* Stepper */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {[
-          { n: 1, label: '1. Vehicle & Schedule' },
-          { n: 2, label: '2. Choose Bay(s)' },
+          { n: 1, label: '1. Vehicle & Time' },
+          { n: 2, label: '2. Pick Slot(s)' },
           { n: 3, label: '3. Demo Checkout' },
-          { n: 4, label: '4. Confirmation' },
+          { n: 4, label: '4. Confirmed' },
         ].map((s) => (
           <div
             key={s.n}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap border ${
+            className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap border ${
               step === s.n
-                ? 'bg-[#22E58B] text-[#05130C] border-[#22E58B] font-semibold'
+                ? 'bg-blue-600 text-white border-blue-600'
                 : step > s.n
-                ? 'bg-[#22E58B]/15 text-[#22E58B] border-[#22E58B]/30'
-                : 'bg-[#0F172A] text-slate-400 border-white/10'
+                ? 'bg-purple-50 text-purple-700 border-purple-200'
+                : 'bg-white text-slate-500 border-slate-200'
             }`}
           >
             {s.label}
@@ -166,24 +160,23 @@ export function BookingPage() {
       </div>
 
       {formError && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
           {formError}
         </div>
       )}
 
-      {/* Step 1 */}
       {step === 1 && (
-        <div className="rounded-2xl border border-white/10 bg-[#0F172A] p-6 space-y-5">
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-400">Vehicle category</label>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-700">Vehicle type</label>
               <select
                 value={vehicleType}
                 onChange={(e) => {
                   setVehicleType(e.target.value as VehicleType);
                   setSelectedSlotLabels([]);
                 }}
-                className="w-full h-11 px-3 rounded-xl bg-[#070B14] border border-white/15 text-sm text-white"
+                className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
               >
                 {listing.vehicleTypes.map((vt) => (
                   <option key={vt} value={vt}>
@@ -192,38 +185,38 @@ export function BookingPage() {
                 ))}
               </select>
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-400">Vehicle registration number</label>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-700">Vehicle number</label>
               <input
                 value={vehicleNumber}
                 onChange={(e) => setVehicleNumber(e.target.value)}
-                placeholder="e.g. KA-01-MJ-4821"
-                className="w-full h-11 px-3 rounded-xl bg-[#070B14] border border-white/15 text-sm text-white font-mono uppercase"
+                placeholder="KA-01-MJ-4821"
+                className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-mono uppercase text-slate-900"
               />
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-400">Arrival date &amp; time</label>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-700">Arrival</label>
               <input
                 type="datetime-local"
                 value={arrivalTime}
                 onChange={(e) => setArrivalTime(e.target.value)}
-                className="w-full h-11 px-3 rounded-xl bg-[#070B14] border border-white/15 text-sm text-white"
+                className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
               />
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-400">Departure date &amp; time</label>
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-slate-700">Departure</label>
               <input
                 type="datetime-local"
                 value={departureTime}
                 onChange={(e) => setDepartureTime(e.target.value)}
-                className="w-full h-11 px-3 rounded-xl bg-[#070B14] border border-white/15 text-sm text-white"
+                className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-4 border-t border-white/10">
-            <span className="text-sm text-slate-300 font-mono tabular-nums">
-              Duration: <strong className="text-white">{durationHours} hour(s)</strong>
+          <div className="flex items-center justify-between pt-4 border-t border-slate-100">
+            <span className="text-sm text-slate-600">
+              Duration: <strong className="text-slate-900">{durationHours} hour(s)</strong>
             </span>
             <button
               type="button"
@@ -235,35 +228,34 @@ export function BookingPage() {
                 setFormError(null);
                 setStep(2);
               }}
-              className="px-5 py-2.5 rounded-xl bg-[#22E58B] text-[#05130C] text-sm font-semibold hover:bg-[#18C978]"
+              className="px-6 py-2.5 rounded-full bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700"
             >
-              Continue to Slot Selection
+              Choose Slots
             </button>
           </div>
         </div>
       )}
 
-      {/* Step 2: Visual Slot Picker */}
       {step === 2 && (
-        <div className="rounded-2xl border border-white/10 bg-[#0F172A] p-6 space-y-5">
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-white">
-                Select {VEHICLE_TYPE_META[vehicleType].shortLabel} Bay(s)
+              <h2 className="text-lg font-bold text-slate-900">
+                Choose {VEHICLE_TYPE_META[vehicleType].shortLabel} slot(s)
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Click one or more green bays to reserve adjacent parking spots.
+              <p className="text-xs text-slate-500 mt-0.5">
+                Tap any available slot below to reserve it.
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs text-slate-300">
+            <div className="flex items-center gap-4 text-xs text-slate-600">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded bg-[#22E58B]/20 border border-[#22E58B]" /> Available
+                <span className="w-3 h-3 rounded bg-blue-50 border border-blue-400" /> Open
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded bg-[#22E58B]" /> Selected
+                <span className="w-3 h-3 rounded bg-gradient-to-r from-blue-600 to-purple-600" /> Selected
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded bg-slate-700" /> Occupied
+                <span className="w-3 h-3 rounded bg-slate-200" /> Taken
               </span>
             </div>
           </div>
@@ -278,102 +270,92 @@ export function BookingPage() {
                   type="button"
                   disabled={disabled}
                   onClick={() => toggleSlot(slot.label, slot.status)}
-                  className={`h-16 rounded-xl border text-xs font-mono font-semibold flex flex-col items-center justify-center gap-1 transition-all ${
+                  className={`h-16 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-0.5 transition-all ${
                     isSelected
-                      ? 'bg-[#22E58B] text-[#05130C] border-[#22E58B]'
+                      ? 'bg-gradient-to-br from-blue-600 to-purple-600 text-white border-transparent shadow-md'
                       : disabled
-                      ? 'bg-slate-800/70 text-slate-500 border-white/5 cursor-not-allowed'
-                      : 'bg-[#070B14] text-white border-[#22E58B]/40 hover:border-[#22E58B] hover:bg-[#22E58B]/10'
+                      ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                      : 'bg-blue-50/50 text-blue-900 border-blue-200 hover:border-blue-500 hover:bg-blue-50'
                   }`}
                 >
-                  <span>{slot.label}</span>
-                  {slot.evReady && (
-                    <span className={`inline-flex items-center gap-0.5 text-[10px] ${isSelected ? 'text-[#05130C]' : 'text-[#22E58B]'}`}>
-                      <Zap className="w-2.5 h-2.5" /> EV
-                    </span>
-                  )}
-                  {!slot.evReady && (
-                    <span className={`text-[10px] font-sans ${isSelected ? 'text-[#05130C]/80' : 'text-slate-400'}`}>
-                      {slot.status === 'available' ? (slot.covered ? 'Covered' : 'Open') : slot.status}
-                    </span>
-                  )}
+                  <span className="font-mono">{slot.label}</span>
+                  <span className={`text-[10px] font-medium ${isSelected ? 'text-white/85' : disabled ? 'text-slate-400' : 'text-purple-700'}`}>
+                    {slot.evReady ? 'EV Ready' : slot.status === 'available' ? (slot.covered ? 'Covered' : 'Open') : 'Taken'}
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex items-center justify-between pt-4 border-t border-white/10">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="px-4 py-2.5 rounded-xl border border-white/15 text-sm text-slate-200 hover:bg-white/5"
+              className="px-4 py-2.5 rounded-full border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Back
             </button>
             <div className="flex items-center gap-4">
-              <span className="text-xs font-mono tabular-nums text-slate-300">
-                {selectedSlotLabels.length} bay(s): {selectedSlotLabels.join(', ') || 'None'}
+              <span className="text-xs font-semibold text-slate-600">
+                Selected: <span className="text-purple-700">{selectedSlotLabels.join(', ') || 'None'}</span>
               </span>
               <button
                 type="button"
                 onClick={() => {
                   if (selectedSlotLabels.length === 0) {
-                    setFormError('Please select at least one available parking bay.');
-                    showToast('Select at least one available bay', 'info');
+                    setFormError('Please select at least one open slot.');
+                    showToast('Select at least one open slot', 'info');
                     return;
                   }
                   setFormError(null);
                   setStep(3);
                 }}
-                className="px-5 py-2.5 rounded-xl bg-[#22E58B] text-[#05130C] text-sm font-semibold hover:bg-[#18C978]"
+                className="px-6 py-2.5 rounded-full bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700"
               >
-                Review &amp; Checkout
+                Continue to Checkout
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Step 3: Breakdown & Simulated Demo Checkout */}
       {step === 3 && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 rounded-2xl border border-white/10 bg-[#0F172A] p-6 space-y-5">
-            <h2 className="text-lg font-bold text-white">Driver &amp; Payment Details (Demo Mode)</h2>
-            <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3.5 text-xs text-amber-200 leading-relaxed">
-              Simulated demo checkout: no real payment card is charged and no live transaction is
-              processed.
+          <div className="lg:col-span-7 rounded-2xl bg-white border border-slate-200 p-6 shadow-xs space-y-5">
+            <h2 className="text-lg font-bold text-slate-900">Driver &amp; checkout details</h2>
+            <div className="rounded-xl border border-pink-200 bg-pink-50 px-4 py-3 text-xs text-pink-800">
+              Investor demo mode: no real card is charged. Confirmation updates slot availability live.
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-xs text-slate-400">Full name</label>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700">Full name</label>
                 <input
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full h-11 px-3 rounded-xl bg-[#070B14] border border-white/15 text-sm text-white"
+                  className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
                 />
               </div>
-              <div className="space-y-1.5">
-                <label className="text-xs text-slate-400">Contact phone</label>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700">Phone number</label>
                 <input
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
-                  className="w-full h-11 px-3 rounded-xl bg-[#070B14] border border-white/15 text-sm text-white"
+                  className="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900"
                 />
               </div>
             </div>
-
             <div className="space-y-2">
-              <label className="text-xs text-slate-400">Simulated payment method</label>
+              <label className="text-xs font-semibold text-slate-700">Demo payment method</label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {['Demo UPI Checkout', 'Demo Card Checkout', 'Demo Fleet Wallet'].map((pm) => (
+                {['Demo UPI', 'Demo Card', 'Demo Fleet Wallet'].map((pm) => (
                   <button
                     key={pm}
                     type="button"
                     onClick={() => setPaymentMode(pm)}
-                    className={`p-3 rounded-xl border text-xs font-medium flex items-center gap-2 transition-colors ${
+                    className={`p-3 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-colors ${
                       paymentMode === pm
-                        ? 'border-[#22E58B] bg-[#22E58B]/10 text-[#22E58B]'
-                        : 'border-white/10 bg-[#070B14] text-slate-300 hover:border-white/25'
+                        ? 'border-purple-500 bg-purple-50 text-purple-700'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-white'
                     }`}
                   >
                     <CreditCard className="w-4 h-4 shrink-0" />
@@ -382,119 +364,120 @@ export function BookingPage() {
                 ))}
               </div>
             </div>
-
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <ShieldCheck className="w-4 h-4 text-[#22E58B] shrink-0" />
+            <div className="flex items-center gap-2 text-xs text-slate-500">
+              <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
               <span>{listing.cancellationPolicy}</span>
             </div>
-
-            <div className="flex items-center justify-between pt-4 border-t border-white/10">
+            <div className="flex items-center justify-between pt-4 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="px-4 py-2.5 rounded-xl border border-white/15 text-sm text-slate-200 hover:bg-white/5"
+                className="px-4 py-2.5 rounded-full border border-slate-200 text-sm font-medium text-slate-700"
               >
                 Back
               </button>
               <button
                 type="button"
                 onClick={handleConfirm}
-                className="px-6 py-2.5 rounded-xl bg-[#22E58B] text-[#05130C] text-sm font-bold hover:bg-[#18C978]"
+                className="px-6 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-bold hover:from-blue-700 hover:to-purple-700 shadow-sm"
               >
-                Confirm Reservation · {formatCurrency(pricingBreakdown.total)}
+                Confirm Booking · {formatCurrency(pricingBreakdown.total)}
               </button>
             </div>
           </div>
 
-          <aside className="lg:col-span-5 rounded-2xl border border-white/10 bg-[#0B1120] p-6 space-y-4 h-fit">
-            <h3 className="text-base font-bold text-white">Price Breakdown</h3>
-            <div className="space-y-2 text-xs">
-              <div className="flex justify-between text-slate-300">
-                <span>Facility</span>
-                <span className="text-right font-medium text-white max-w-[60%]">{listing.name}</span>
+          <aside className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 shadow-xs space-y-4 h-fit">
+            <h3 className="text-base font-bold text-slate-900">Price summary</h3>
+            <div className="space-y-2 text-xs text-slate-600">
+              <div className="flex justify-between">
+                <span>Location</span>
+                <span className="font-semibold text-slate-900 text-right max-w-[60%]">{listing.name}</span>
               </div>
-              <div className="flex justify-between text-slate-300">
+              <div className="flex justify-between">
                 <span>Vehicle</span>
-                <span className="font-mono text-white">{vehicleNumber.toUpperCase()}</span>
+                <span className="font-mono font-semibold text-slate-900">{vehicleNumber.toUpperCase()}</span>
               </div>
-              <div className="flex justify-between text-slate-300">
-                <span>Selected Bays</span>
-                <span className="font-mono text-[#22E58B]">{selectedSlotLabels.join(', ')}</span>
+              <div className="flex justify-between">
+                <span>Slot(s)</span>
+                <span className="font-mono font-bold text-purple-700">{selectedSlotLabels.join(', ')}</span>
               </div>
-              <div className="flex justify-between text-slate-300">
+              <div className="flex justify-between">
                 <span>Duration</span>
-                <span className="font-mono tabular-nums">{durationHours} hr(s)</span>
+                <span className="tabular-nums">{durationHours} hr(s)</span>
               </div>
             </div>
-            <div className="pt-3 border-t border-white/10 space-y-2 text-xs font-mono tabular-nums">
-              <div className="flex justify-between text-slate-300">
-                <span className="font-sans">Bay Subtotal ({selectedSlotLabels.length} × {formatCurrency(pricingBreakdown.unitRate)})</span>
-                <span>{formatCurrency(pricingBreakdown.subtotal)}</span>
+            <div className="pt-3 border-t border-slate-100 space-y-2 text-xs tabular-nums text-slate-600">
+              <div className="flex justify-between">
+                <span>Subtotal ({selectedSlotLabels.length} × {formatCurrency(pricingBreakdown.unitRate)})</span>
+                <span className="font-semibold text-slate-900">{formatCurrency(pricingBreakdown.subtotal)}</span>
               </div>
-              <div className="flex justify-between text-slate-300">
-                <span className="font-sans">Platform Service Fee ({platformSettings.serviceFeePercent}%)</span>
+              <div className="flex justify-between">
+                <span>Service fee ({platformSettings.serviceFeePercent}%)</span>
                 <span>{formatCurrency(pricingBreakdown.serviceFee)}</span>
               </div>
-              <div className="flex justify-between text-slate-300">
-                <span className="font-sans">GST ({platformSettings.gstPercent}%)</span>
+              <div className="flex justify-between">
+                <span>GST ({platformSettings.gstPercent}%)</span>
                 <span>{formatCurrency(pricingBreakdown.gst)}</span>
               </div>
-              <div className="flex justify-between text-base font-bold text-white pt-3 border-t border-white/10">
-                <span className="font-sans">Total (Demo)</span>
-                <span className="text-[#22E58B]">{formatCurrency(pricingBreakdown.total)}</span>
+              <div className="flex justify-between text-base font-extrabold text-slate-900 pt-3 border-t border-slate-100">
+                <span>Total (Demo)</span>
+                <span className="text-blue-700">{formatCurrency(pricingBreakdown.total)}</span>
               </div>
             </div>
           </aside>
         </div>
       )}
 
-      {/* Step 4: Receipt */}
       {step === 4 && confirmedBooking && (
-        <div className="rounded-2xl border border-[#22E58B]/40 bg-[#0F172A] p-8 max-w-2xl mx-auto text-center space-y-5">
-          <CheckCircle2 className="w-14 h-14 text-[#22E58B] mx-auto" />
+        <div className="rounded-3xl bg-white border border-blue-200 p-8 max-w-xl mx-auto text-center shadow-lg space-y-5">
+          <CheckCircle2 className="w-14 h-14 text-blue-600 mx-auto" />
           <div>
-            <p className="text-xs font-medium text-[#22E58B]">Reservation Confirmed (Demo Checkout)</p>
-            <h2 className="text-2xl font-bold text-white mt-1">Booking ID: {confirmedBooking.id}</h2>
-            <p className="text-sm text-slate-400 mt-1">
-              Show this booking reference at the ANPR gate upon arrival.
+            <p className="text-xs font-semibold text-purple-700 uppercase tracking-wider">
+              Booking confirmed
+            </p>
+            <h2 className="text-2xl font-extrabold text-slate-900 mt-1">
+              {confirmedBooking.id}
+            </h2>
+            <p className="text-sm text-slate-500 mt-1">
+              Show this booking ID at the gate on arrival.
             </p>
           </div>
-          <div className="rounded-xl bg-[#070B14] border border-white/10 p-4 text-left text-xs space-y-2 font-mono tabular-nums">
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-left text-xs space-y-2">
             <div className="flex justify-between">
-              <span className="text-slate-400 font-sans">Parking Hub</span>
-              <span className="text-white font-sans font-medium">{confirmedBooking.parkingName}</span>
+              <span className="text-slate-500">Parking place</span>
+              <span className="font-semibold text-slate-900">{confirmedBooking.parkingName}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400 font-sans">Bay(s)</span>
-              <span className="text-[#22E58B]">{confirmedBooking.slotLabels.join(', ')}</span>
+              <span className="text-slate-500">Slot(s)</span>
+              <span className="font-mono font-bold text-purple-700">{confirmedBooking.slotLabels.join(', ')}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400 font-sans">Vehicle</span>
-              <span className="text-white">{confirmedBooking.vehicleNumber}</span>
+              <span className="text-slate-500">Vehicle</span>
+              <span className="font-mono font-semibold text-slate-900">{confirmedBooking.vehicleNumber}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400 font-sans">Arrival</span>
-              <span className="text-white">{confirmedBooking.arrivalTime.replace('T', ' ')}</span>
+              <span className="text-slate-500">Arrival</span>
+              <span className="text-slate-800">{confirmedBooking.arrivalTime.replace('T', ' ')}</span>
             </div>
-            <div className="flex justify-between pt-2 border-t border-white/10 font-bold">
-              <span className="text-slate-300 font-sans">Total (Demo Paid)</span>
-              <span className="text-[#22E58B]">{formatCurrency(confirmedBooking.totalAmount)}</span>
+            <div className="flex justify-between pt-2 border-t border-slate-200 font-bold text-sm">
+              <span className="text-slate-700">Total paid (demo)</span>
+              <span className="text-blue-700">{formatCurrency(confirmedBooking.totalAmount)}</span>
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
-              onClick={() => navigate(currentUser?.role === 'fleet' ? 'fleet-dashboard' : 'customer-dashboard')}
-              className="px-5 py-2.5 rounded-xl bg-[#22E58B] text-[#05130C] text-sm font-semibold hover:bg-[#18C978]"
+              onClick={() => navigate('customer-dashboard')}
+              className="px-5 py-2.5 rounded-full bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700"
             >
-              View Booking History
+              View My Bookings
             </button>
             <button
               type="button"
-              onClick={() => navigate('explore')}
-              className="px-5 py-2.5 rounded-xl border border-white/15 text-sm text-white hover:bg-white/5"
+              onClick={() => navigate('cities')}
+              className="px-5 py-2.5 rounded-full border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
-              Book Another Stop
+              Back to Cities
             </button>
           </div>
         </div>

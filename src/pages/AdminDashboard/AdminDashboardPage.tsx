@@ -1,33 +1,13 @@
-import { Check, Flag, ShieldCheck, X } from 'lucide-react';
+import { Check, Flag, X } from 'lucide-react';
 import { useState } from 'react';
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useParkly } from '../../context/ParklyContext';
 import { ADMIN_PLATFORM_SERIES } from '../../data/seedData';
 import { formatCurrency } from '../../services/googleMaps';
 import type { UserRole } from '../../types';
 
 export function AdminDashboardPage() {
-  const {
-    users,
-    listings,
-    bookings,
-    fleetVehicles,
-    platformSettings,
-    updatePlatformSettings,
-    approveListing,
-    dismissReport,
-    updateUserStatus,
-    updateUserRole,
-  } = useParkly();
-
+  const { users, listings, bookings, fleetVehicles, platformSettings, updatePlatformSettings, approveListing, dismissReport, updateUserStatus, updateUserRole } = useParkly();
   const [tab, setTab] = useState<'overview' | 'listings' | 'users' | 'bookings' | 'settings'>('overview');
 
   const pendingListings = listings.filter((l) => l.approvalStatus === 'pending');
@@ -37,43 +17,31 @@ export function AdminDashboardPage() {
   return (
     <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div>
-        <p className="text-xs font-medium text-[#22E58B]">Platform Governance</p>
-        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
-          Administrator Console
-        </h1>
-        <p className="text-sm text-slate-400 mt-1">
-          Monitor bookings, verify newly listed parking yards, manage accounts, and tune platform fees.
-        </p>
+        <p className="text-xs font-semibold text-purple-700 uppercase tracking-wider">Admin Console</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Platform overview</h1>
+        <p className="text-sm text-slate-500 mt-1">Approve listings, manage users, and adjust platform fees.</p>
       </div>
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-6 gap-3.5">
         {[
-          { label: 'Registered Users', value: users.length + 4856 },
-          { label: 'Parking Providers', value: users.filter((u) => u.role === 'owner').length + 142 },
-          { label: 'Parking Locations', value: listings.length },
-          { label: 'Pending Reviews', value: pendingListings.length, warn: pendingListings.length > 0 },
-          { label: 'Fleet Vehicles', value: fleetVehicles.length },
-          { label: 'Sample GMV', value: formatCurrency(1980000 + totalGmv), accent: true },
+          { label: 'Users', value: users.length + 4856, tone: 'text-slate-900' },
+          { label: 'Owners', value: users.filter((u) => u.role === 'owner').length + 142, tone: 'text-purple-700' },
+          { label: 'Locations', value: listings.length, tone: 'text-blue-700' },
+          { label: 'Pending', value: pendingListings.length, tone: pendingListings.length > 0 ? 'text-pink-600' : 'text-slate-900' },
+          { label: 'Fleet', value: fleetVehicles.length, tone: 'text-slate-900' },
+          { label: 'GMV (sample)', value: formatCurrency(1980000 + totalGmv), tone: 'text-blue-700' },
         ].map((k) => (
-          <div key={k.label} className="rounded-xl border border-white/10 bg-[#0F172A] p-4">
-            <div className="text-xs text-slate-400">{k.label}</div>
-            <div
-              className={`text-2xl font-bold font-mono tabular-nums mt-1 ${
-                k.accent ? 'text-[#22E58B]' : k.warn ? 'text-amber-300' : 'text-white'
-              }`}
-            >
-              {k.value}
-            </div>
+          <div key={k.label} className="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs">
+            <div className="text-xs text-slate-500">{k.label}</div>
+            <div className={`text-2xl font-extrabold mt-1 tabular-nums ${k.tone}`}>{k.value}</div>
           </div>
         ))}
       </div>
 
-      {/* Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto p-1 rounded-xl bg-[#0F172A] border border-white/10 w-fit max-w-full">
+      <div className="flex items-center gap-1 overflow-x-auto p-1 rounded-full bg-white border border-slate-200 w-fit max-w-full shadow-xs">
         {([
           ['overview', 'Overview'],
-          ['listings', `Listings (${pendingListings.length + reportedListings.length} alerts)`],
+          ['listings', `Listings (${pendingListings.length + reportedListings.length})`],
           ['users', 'Users'],
           ['bookings', 'Bookings'],
           ['settings', 'Settings'],
@@ -82,8 +50,8 @@ export function AdminDashboardPage() {
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
-              tab === id ? 'bg-[#22E58B] text-[#05130C] font-semibold' : 'text-slate-300 hover:text-white'
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${
+              tab === id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             {label}
@@ -92,41 +60,37 @@ export function AdminDashboardPage() {
       </div>
 
       {tab === 'overview' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 rounded-2xl border border-white/10 bg-[#0F172A] p-5 space-y-3">
-            <h2 className="text-base font-semibold text-white">Platform Transaction Volume (Sample)</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-3">
+            <h2 className="text-base font-bold text-slate-900">Transaction volume (sample)</h2>
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={ADMIN_PLATFORM_SERIES}>
                   <defs>
-                    <linearGradient id="adminGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#38BDF8" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#38BDF8" stopOpacity={0} />
+                    <linearGradient id="adminGradLight" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#2563eb" stopOpacity={0.25} />
+                      <stop offset="95%" stopColor="#db2777" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                  <XAxis dataKey="month" stroke="#94a3b8" fontSize={12} />
-                  <YAxis stroke="#94a3b8" fontSize={12} tickFormatter={(v) => `₹${(v / 100000).toFixed(1)}L`} />
-                  <Tooltip
-                    contentStyle={{ background: '#09101F', border: '1px solid rgba(255,255,255,0.12)', borderRadius: 10 }}
-                    formatter={(v) => [formatCurrency(Number(v ?? 0)), 'GMV']}
-                  />
-                  <Area type="monotone" dataKey="gmv" stroke="#38BDF8" strokeWidth={2.5} fill="url(#adminGrad)" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="month" stroke="#64748b" fontSize={12} />
+                  <YAxis stroke="#64748b" fontSize={12} tickFormatter={(v) => `₹${(v / 100000).toFixed(1)}L`} />
+                  <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 12 }} formatter={(v) => [formatCurrency(Number(v ?? 0)), 'GMV']} />
+                  <Area type="monotone" dataKey="gmv" stroke="#2563eb" strokeWidth={2.5} fill="url(#adminGradLight)" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
           </div>
-
-          <div className="lg:col-span-4 rounded-2xl border border-white/10 bg-[#0F172A] p-5 space-y-3">
-            <h2 className="text-base font-semibold text-white">Popular Corridor Hubs</h2>
-            <div className="divide-y divide-white/5 text-xs">
+          <div className="lg:col-span-4 rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-3">
+            <h2 className="text-base font-bold text-slate-900">Top hubs</h2>
+            <div className="divide-y divide-slate-100 text-xs">
               {listings.slice(0, 5).map((l) => (
                 <div key={l.id} className="py-2.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-medium text-white truncate">{l.name}</p>
-                    <p className="text-slate-400">{l.city} · {l.highway}</p>
+                    <p className="font-semibold text-slate-900 truncate">{l.name}</p>
+                    <p className="text-slate-500">{l.city} · {l.highway}</p>
                   </div>
-                  <span className="font-mono text-[#22E58B] shrink-0">{l.rating.toFixed(1)} ★</span>
+                  <span className="font-bold text-purple-700 shrink-0">{l.rating.toFixed(1)} ★</span>
                 </div>
               ))}
             </div>
@@ -135,23 +99,19 @@ export function AdminDashboardPage() {
       )}
 
       {tab === 'listings' && (
-        <div className="space-y-6">
+        <div className="space-y-5">
           {reportedListings.length > 0 && (
-            <div className="rounded-2xl border border-amber-400/30 bg-amber-400/5 p-5 space-y-3">
-              <h2 className="text-base font-semibold text-amber-200 flex items-center gap-2">
-                <Flag className="w-4 h-4" /> Reported Listings
+            <div className="rounded-2xl border border-pink-200 bg-pink-50 p-5 space-y-3">
+              <h2 className="text-sm font-bold text-pink-800 flex items-center gap-2">
+                <Flag className="w-4 h-4" /> Reported listings
               </h2>
               {reportedListings.map((l) => (
-                <div key={l.id} className="flex flex-wrap items-center justify-between gap-3 py-2 border-t border-white/10 text-xs">
+                <div key={l.id} className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-pink-200/60 text-xs">
                   <div>
-                    <p className="font-semibold text-white">{l.name} ({l.city})</p>
-                    <p className="text-amber-200/80">{l.reportReason}</p>
+                    <p className="font-bold text-slate-900">{l.name} ({l.city})</p>
+                    <p className="text-pink-700">{l.reportReason}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => dismissReport(l.id)}
-                    className="px-3 py-1.5 rounded-lg bg-[#22E58B] text-[#05130C] font-semibold"
-                  >
+                  <button type="button" onClick={() => dismissReport(l.id)} className="px-3.5 py-1.5 rounded-full bg-pink-600 text-white font-semibold">
                     Mark Resolved
                   </button>
                 </div>
@@ -159,44 +119,30 @@ export function AdminDashboardPage() {
             </div>
           )}
 
-          <div className="rounded-2xl border border-white/10 bg-[#0F172A] overflow-hidden">
-            <div className="px-5 py-4 border-b border-white/10">
-              <h2 className="text-base font-semibold text-white">All Parking Listings Review Queue</h2>
-            </div>
+          <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs min-w-[680px]">
-                <thead className="border-b border-white/10 text-slate-400">
+                <thead className="border-b border-slate-100 bg-slate-50 text-slate-500">
                   <tr>
-                    <th className="py-3 px-5 font-medium">Hub Name</th>
-                    <th className="py-3 px-4 font-medium">Owner</th>
-                    <th className="py-3 px-4 font-medium text-right">Bays</th>
-                    <th className="py-3 px-4 font-medium">Status</th>
-                    <th className="py-3 px-5 font-medium text-right">Decision</th>
+                    <th className="py-3 px-5">Place</th>
+                    <th className="py-3 px-4">Owner</th>
+                    <th className="py-3 px-4 text-right">Slots</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-5 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-slate-100">
                   {listings.map((l) => (
-                    <tr key={l.id} className="hover:bg-white/[0.02]">
-                      <td className="py-3 px-5 font-medium text-white">
-                        {l.name}
-                        <div className="text-slate-400 font-normal">{l.city} · {l.highway}</div>
-                      </td>
-                      <td className="py-3 px-4 text-slate-300">{l.ownerName}</td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums text-white">{l.totalCapacity}</td>
-                      <td className="py-3 px-4 capitalize text-slate-200">{l.approvalStatus}</td>
-                      <td className="py-3 px-5 text-right whitespace-nowrap space-x-2">
-                        <button
-                          type="button"
-                          onClick={() => approveListing(l.id, 'approved')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#22E58B]/15 text-[#22E58B] hover:bg-[#22E58B] hover:text-[#05130C]"
-                        >
+                    <tr key={l.id} className="hover:bg-slate-50">
+                      <td className="py-3 px-5 font-semibold text-slate-900">{l.name}<div className="text-slate-500 font-normal">{l.city} · {l.highway}</div></td>
+                      <td className="py-3 px-4 text-slate-600">{l.ownerName}</td>
+                      <td className="py-3 px-4 text-right font-semibold tabular-nums">{l.totalCapacity}</td>
+                      <td className="py-3 px-4 capitalize text-slate-700">{l.approvalStatus}</td>
+                      <td className="py-3 px-5 text-right space-x-2 whitespace-nowrap">
+                        <button type="button" onClick={() => approveListing(l.id, 'approved')} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold hover:bg-blue-600 hover:text-white">
                           <Check className="w-3 h-3" /> Approve
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => approveListing(l.id, 'rejected')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-rose-500/15 text-rose-300 hover:bg-rose-500 hover:text-white"
-                        >
+                        <button type="button" onClick={() => approveListing(l.id, 'rejected')} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 font-semibold hover:bg-rose-600 hover:text-white">
                           <X className="w-3 h-3" /> Reject
                         </button>
                       </td>
@@ -210,45 +156,34 @@ export function AdminDashboardPage() {
       )}
 
       {tab === 'users' && (
-        <div className="rounded-2xl border border-white/10 bg-[#0F172A] overflow-hidden">
+        <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[650px]">
-              <thead className="border-b border-white/10 text-slate-400">
+              <thead className="border-b border-slate-100 bg-slate-50 text-slate-500">
                 <tr>
-                  <th className="py-3 px-5 font-medium">Name &amp; Email</th>
-                  <th className="py-3 px-4 font-medium">City</th>
-                  <th className="py-3 px-4 font-medium">Role</th>
-                  <th className="py-3 px-4 font-medium">Status</th>
-                  <th className="py-3 px-5 font-medium text-right">Action</th>
+                  <th className="py-3 px-5">User</th>
+                  <th className="py-3 px-4">City</th>
+                  <th className="py-3 px-4">Role</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-slate-100">
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td className="py-3.5 px-5 text-white font-medium">
-                      {u.name}
-                      <div className="text-slate-400 font-normal">{u.email}</div>
-                    </td>
-                    <td className="py-3.5 px-4 text-slate-300">{u.city}</td>
-                    <td className="py-3.5 px-4">
-                      <select
-                        value={u.role}
-                        onChange={(e) => updateUserRole(u.id, e.target.value as UserRole)}
-                        className="h-7 px-2 rounded bg-[#070B14] border border-white/15 text-xs text-white capitalize"
-                      >
+                    <td className="py-3 px-5 font-semibold text-slate-900">{u.name}<div className="text-slate-500 font-normal">{u.email}</div></td>
+                    <td className="py-3 px-4 text-slate-600">{u.city}</td>
+                    <td className="py-3 px-4">
+                      <select value={u.role} onChange={(e) => updateUserRole(u.id, e.target.value as UserRole)} className="h-8 px-2 rounded-lg bg-slate-50 border border-slate-200 capitalize">
                         <option value="customer">customer</option>
                         <option value="owner">owner</option>
                         <option value="fleet">fleet</option>
                         <option value="admin">admin</option>
                       </select>
                     </td>
-                    <td className="py-3.5 px-4 capitalize text-slate-300">{u.status}</td>
-                    <td className="py-3.5 px-5 text-right">
-                      <button
-                        type="button"
-                        onClick={() => updateUserStatus(u.id, u.status === 'active' ? 'suspended' : 'active')}
-                        className="text-xs text-[#22E58B] hover:underline"
-                      >
+                    <td className="py-3 px-4 capitalize text-slate-700">{u.status}</td>
+                    <td className="py-3 px-5 text-right">
+                      <button type="button" onClick={() => updateUserStatus(u.id, u.status === 'active' ? 'suspended' : 'active')} className="font-semibold text-purple-700 hover:underline">
                         {u.status === 'active' ? 'Suspend' : 'Reactivate'}
                       </button>
                     </td>
@@ -261,28 +196,26 @@ export function AdminDashboardPage() {
       )}
 
       {tab === 'bookings' && (
-        <div className="rounded-2xl border border-white/10 bg-[#0F172A] overflow-hidden">
+        <div className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-xs">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[680px]">
-              <thead className="border-b border-white/10 text-slate-400">
+              <thead className="border-b border-slate-100 bg-slate-50 text-slate-500">
                 <tr>
-                  <th className="py-3 px-5 font-medium">ID</th>
-                  <th className="py-3 px-4 font-medium">Hub</th>
-                  <th className="py-3 px-4 font-medium">Customer</th>
-                  <th className="py-3 px-4 font-medium text-right">Total</th>
-                  <th className="py-3 px-5 font-medium">Status</th>
+                  <th className="py-3 px-5">ID</th>
+                  <th className="py-3 px-4">Place</th>
+                  <th className="py-3 px-4">Driver</th>
+                  <th className="py-3 px-4 text-right">Total</th>
+                  <th className="py-3 px-5">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-slate-100">
                 {bookings.map((b) => (
                   <tr key={b.id}>
-                    <td className="py-3 px-5 font-mono text-white">{b.id}</td>
-                    <td className="py-3 px-4 text-slate-200">{b.parkingName}</td>
-                    <td className="py-3 px-4 text-slate-300">{b.customerName}</td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-[#22E58B]">
-                      {formatCurrency(b.totalAmount)}
-                    </td>
-                    <td className="py-3 px-5 capitalize text-slate-300">{b.status}</td>
+                    <td className="py-3 px-5 font-mono font-bold text-slate-900">{b.id}</td>
+                    <td className="py-3 px-4 text-slate-700">{b.parkingName}</td>
+                    <td className="py-3 px-4 text-slate-600">{b.customerName}</td>
+                    <td className="py-3 px-4 text-right font-semibold text-blue-700">{formatCurrency(b.totalAmount)}</td>
+                    <td className="py-3 px-5 capitalize text-slate-700">{b.status}</td>
                   </tr>
                 ))}
               </tbody>
@@ -292,53 +225,25 @@ export function AdminDashboardPage() {
       )}
 
       {tab === 'settings' && (
-        <div className="rounded-2xl border border-white/10 bg-[#0F172A] p-6 max-w-xl space-y-5">
-          <h2 className="text-base font-semibold text-white flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#22E58B]" /> Platform Configuration
-          </h2>
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 max-w-xl shadow-xs space-y-5">
+          <h2 className="text-base font-bold text-slate-900">Platform fee settings</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-xs text-slate-400">Service fee (%)</label>
-              <input
-                type="number"
-                min={0}
-                max={25}
-                value={platformSettings.serviceFeePercent}
-                onChange={(e) => updatePlatformSettings({ serviceFeePercent: Number(e.target.value) })}
-                className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-white/15 text-sm text-white font-mono"
-              />
+              <label className="text-xs font-semibold text-slate-600">Service fee (%)</label>
+              <input type="number" min={0} max={25} value={platformSettings.serviceFeePercent} onChange={(e) => updatePlatformSettings({ serviceFeePercent: Number(e.target.value) })} className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold" />
             </div>
             <div className="space-y-1">
-              <label className="text-xs text-slate-400">GST rate (%)</label>
-              <input
-                type="number"
-                min={0}
-                max={28}
-                value={platformSettings.gstPercent}
-                onChange={(e) => updatePlatformSettings({ gstPercent: Number(e.target.value) })}
-                className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-white/15 text-sm text-white font-mono"
-              />
+              <label className="text-xs font-semibold text-slate-600">GST (%)</label>
+              <input type="number" min={0} max={28} value={platformSettings.gstPercent} onChange={(e) => updatePlatformSettings({ gstPercent: Number(e.target.value) })} className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold" />
             </div>
             <div className="space-y-1">
-              <label className="text-xs text-slate-400">Default free cancellation window (hrs)</label>
-              <input
-                type="number"
-                min={1}
-                max={24}
-                value={platformSettings.defaultCancellationHours}
-                onChange={(e) => updatePlatformSettings({ defaultCancellationHours: Number(e.target.value) })}
-                className="w-full h-10 px-3 rounded-lg bg-[#070B14] border border-white/15 text-sm text-white font-mono"
-              />
+              <label className="text-xs font-semibold text-slate-600">Free cancellation (hrs)</label>
+              <input type="number" min={1} max={24} value={platformSettings.defaultCancellationHours} onChange={(e) => updatePlatformSettings({ defaultCancellationHours: Number(e.target.value) })} className="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold" />
             </div>
           </div>
-          <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={platformSettings.autoApproveVerifiedOwners}
-              onChange={(e) => updatePlatformSettings({ autoApproveVerifiedOwners: e.target.checked })}
-              className="accent-[#22E58B]"
-            />
-            Auto-approve listings submitted by verified owners
+          <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <input type="checkbox" checked={platformSettings.autoApproveVerifiedOwners} onChange={(e) => updatePlatformSettings({ autoApproveVerifiedOwners: e.target.checked })} className="accent-purple-600" />
+            Auto-approve verified owner listings
           </label>
         </div>
       )}

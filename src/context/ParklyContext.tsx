@@ -118,9 +118,66 @@ function makeBookingId(): string {
   return `PKL-${num}`;
 }
 
+const PAGE_TO_HASH: Record<PageId, string> = {
+  home: '#/',
+  cities: '#/cities',
+  highways: '#/highways',
+  explore: '#/explore',
+  'parking-details': '#/parking',
+  'list-space': '#/list-space',
+  booking: '#/booking',
+  'mobility-hub': '#/3d-hub',
+  'highway-services': '#/services',
+  'owner-dashboard': '#/owner',
+  'customer-dashboard': '#/my-bookings',
+  'fleet-dashboard': '#/fleet',
+  'admin-dashboard': '#/admin',
+  auth: '#/auth',
+  profile: '#/profile',
+};
+
+function parseHashRoute(): { page: PageId; parkingId?: string } {
+  const raw = window.location.hash.replace(/^#/, '') || '/';
+  const [pathPart, idPart] = raw.split('/').filter(Boolean);
+  switch (pathPart) {
+    case 'cities':
+      return { page: 'cities' };
+    case 'highways':
+      return { page: 'highways' };
+    case 'explore':
+      return { page: 'explore' };
+    case 'parking':
+      return { page: 'parking-details', parkingId: idPart };
+    case 'list-space':
+      return { page: 'list-space' };
+    case 'booking':
+      return { page: 'booking', parkingId: idPart };
+    case '3d-hub':
+      return { page: 'mobility-hub' };
+    case 'services':
+      return { page: 'highway-services' };
+    case 'owner':
+      return { page: 'owner-dashboard' };
+    case 'my-bookings':
+      return { page: 'customer-dashboard' };
+    case 'fleet':
+      return { page: 'fleet-dashboard' };
+    case 'admin':
+      return { page: 'admin-dashboard' };
+    case 'auth':
+      return { page: 'auth' };
+    case 'profile':
+      return { page: 'profile' };
+    default:
+      return { page: 'home' };
+  }
+}
+
 export function ParklyProvider({ children }: { children: React.ReactNode }) {
-  const [activePage, setActivePage] = useState<PageId>('home');
-  const [selectedParkingId, setSelectedParkingId] = useState<string>(INITIAL_LISTINGS[0].id);
+  const [activePage, setActivePage] = useState<PageId>(() => parseHashRoute().page);
+  const [selectedParkingId, setSelectedParkingId] = useState<string>(
+    () => parseHashRoute().parkingId || INITIAL_LISTINGS[0].id
+  );
   const [searchPrefill, setSearchPrefill] = useState<SearchPrefill>({
     query: '',
     vehicleType: 'all',
@@ -270,18 +327,37 @@ export function ParklyProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
+  useEffect(() => {
+    const onHashChange = () => {
+      const parsed = parseHashRoute();
+      setActivePage(parsed.page);
+      if (parsed.parkingId) setSelectedParkingId(parsed.parkingId);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
   const navigate = useCallback(
     (page: PageId, options?: { parkingId?: string; scrollTop?: boolean }) => {
-      if (options?.parkingId) {
-        setSelectedParkingId(options.parkingId);
+      const nextParkingId = options?.parkingId;
+      if (nextParkingId) {
+        setSelectedParkingId(nextParkingId);
       }
       setActivePage(page);
       setNotificationsOpen(false);
+      const baseHash = PAGE_TO_HASH[page] || '#/';
+      const nextHash =
+        (page === 'parking-details' || page === 'booking') && (nextParkingId || selectedParkingId)
+          ? `${baseHash}/${encodeURIComponent(nextParkingId || selectedParkingId)}`
+          : baseHash;
+      if (window.location.hash !== nextHash) {
+        window.location.hash = nextHash;
+      }
       if (options?.scrollTop !== false) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
-    []
+    [selectedParkingId]
   );
 
   const loginDemo = useCallback(
