@@ -1,0 +1,16 @@
+node_modules
+dist
+server.js
+build
+coverage
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.antigravity
+.vscode
+*.log
+.DS_Store
+README.md
+render.yaml
